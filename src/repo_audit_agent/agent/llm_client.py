@@ -113,20 +113,26 @@ class GeminiLLMClient:
             "tools": registry.gemini_tool_definitions(),
             "generationConfig": {"temperature": 0.1},
         }
-        endpoints = [
-            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
-            f"https://aiplatform.googleapis.com/v1/publishers/google/models/{self.model}:generateContent",
+        attempts: list[tuple[str, dict[str, str], dict[str, str]]] = [
+            (
+                f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
+                {"x-goog-api-key": self.api_key, "Content-Type": "application/json"},
+                {},
+            ),
+            (
+                f"https://aiplatform.googleapis.com/v1/publishers/google/models/{self.model}:generateContent",
+                {"Content-Type": "application/json"},
+                {"key": self.api_key},
+            ),
         ]
 
         last_status: int | None = None
         response: httpx.Response | None = None
-        for url in endpoints:
+        for url, headers, params in attempts:
             res = httpx.post(
                 url,
-                headers={
-                    "x-goog-api-key": self.api_key,
-                    "Content-Type": "application/json",
-                },
+                headers=headers,
+                params=params,
                 json=payload,
                 timeout=30.0,
             )
