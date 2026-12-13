@@ -6,7 +6,18 @@
 ![Pytest](https://img.shields.io/badge/Pytest-Tested-0A9EDC?logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/Lint-Ruff-D7FF64)
 
-An autonomous **Python Agentic AI CLI** that audits local software repositories for hardcoded secrets, `.gitignore` hygiene, dependency lockfiles, test suites, and CI workflows — producing scored **Markdown** or **JSON** reports with full tool-call execution traces.
+An autonomous **Python Agentic AI CLI** that audits any local software repository for **leaked secrets, `.gitignore` hygiene, dependency lockfiles, test suites, and CI workflows** — generating a scored **Markdown** or **JSON** report (`0–100`, Grade `A–F`) with a full tool-call execution trace.
+
+---
+
+## What Does It Do?
+
+Before pushing code, opening a PR, or reviewing a new codebase, developers need to verify that no credentials are hardcoded and basic engineering safeguards are in place. `repo-audit-agent` automates that check through **4 read-only audit tools**:
+
+1. **`scan_project_tree`** — Maps file counts and extensions, detects frameworks (`Next.js`, `TypeScript`, `Python`, `Prisma`, `Docker`, `GitHub Actions`), and checks for `README.md`.
+2. **`scan_secrets`** — Scans tracked source/config files for exposed AWS keys, OpenAI keys, GitHub tokens, private keys, and hardcoded PostgreSQL credentials, automatically redacting matches (`AKIA...CDEF [REDACTED]`) so reports never leak raw secrets.
+3. **`inspect_dependencies`** — Checks `package.json` / `pyproject.toml`, lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`), automated test setup, and `.github/workflows/*.yml` CI pipelines.
+4. **`check_git_hygiene`** — Verifies `.gitignore` exists and protects `.env`, and checks whether `.env.example` is provided when a local `.env` exists.
 
 ---
 
@@ -32,38 +43,126 @@ scan_project_tree   scan_secrets   inspect_dependencies  check_git_hygiene
 
 ---
 
-## Key Features
+## Step-by-Step Usage Guide (Start to End)
 
-- **Autonomous Multi-Step Tool-Calling Loop:** Supports native function calling via **Google Gemini** (`--mode gemini`, AI Studio + Vertex Express), **OpenAI** (`--mode openai`), and **Anthropic Claude** (`--mode claude`), with duplicate-call guards and a hard step limit.
-- **Zero-Cost Offline Mode (`--mode offline`):** Runs the complete deterministic 4-tool audit locally with no API keys required.
-- **Safe Secret Leak Detection:** Detects AWS keys, OpenAI keys, GitHub tokens, private keys, and hardcoded PostgreSQL credentials — automatically masking matches (`AKIA...CDEF [REDACTED]`) so reports never expose raw secrets.
-- **Strict Pydantic v2 Schemas:** Every finding, tool trace, health score (`0–100`), and letter grade (`A–F`) is strongly typed and exportable to Markdown or JSON.
-- **Tested & CI-Verified:** Automated `pytest` suite covering tools, secret redaction, mocked multi-step LLM loops, scoring, and CLI output, plus GitHub Actions CI across Python 3.11 & 3.12.
+### Step 1: Prerequisites & Installation
+Make sure **Python 3.10+** is installed (`python --version`), then clone and install:
 
----
-
-## Quick Start
-
-```bash
+**Windows (PowerShell):**
+```powershell
 git clone https://github.com/hashim-imran/repo-audit-agent.git
 cd repo-audit-agent
 python -m venv .venv
-# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+.\.venv\Scripts\pip.exe install -e ".[dev]"
+```
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/hashim-imran/repo-audit-agent.git
+cd repo-audit-agent
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-### Run an Offline Audit (No API Key Needed)
-```bash
-repo-audit-agent audit . --mode offline
+---
+
+### Step 2: Run Your First Audit (100% Free Offline Mode — No API Key Needed)
+Default mode runs all 4 audit tools deterministically on your machine with **zero API keys**:
+
+**Windows (PowerShell / CMD):**
+```powershell
+.\.venv\Scripts\repo-audit-agent.exe audit "C:\path\to\your-project"
 ```
 
-### Run in Autonomous AI Agent Mode (Gemini or OpenAI)
+**macOS / Linux:**
 ```bash
-# Set GEMINI_API_KEY or OPENAI_API_KEY in your shell
-repo-audit-agent audit ./path/to/repo --mode gemini --output audit-report.md
+repo-audit-agent audit /path/to/your-project
 ```
 
-### Run Tests & Linter
+---
+
+### Step 3: Run in Autonomous AI Agent Mode (Optional — Gemini, OpenAI, or Claude)
+In AI Agent Mode, an LLM autonomously decides which tools to invoke step-by-step and writes a tailored Executive Summary.
+
+#### Option A — Google Gemini (`--mode gemini`)
+Get a free API key from [Google AI Studio](https://aistudio.google.com/app/apikey):
+```powershell
+# Windows PowerShell
+$env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+.\.venv\Scripts\repo-audit-agent.exe audit "C:\path\to\your-project" --mode gemini
+```
+```bash
+# macOS / Linux
+export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+repo-audit-agent audit /path/to/your-project --mode gemini
+```
+
+#### Option B — OpenAI (`--mode openai`)
+```powershell
+$env:OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
+.\.venv\Scripts\repo-audit-agent.exe audit "C:\path\to\your-project" --mode openai
+```
+
+#### Option C — Anthropic Claude (`--mode claude`)
+```powershell
+$env:ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
+.\.venv\Scripts\repo-audit-agent.exe audit "C:\path\to\your-project" --mode claude
+```
+
+---
+
+### Step 4: Save Reports (Markdown or JSON)
+```powershell
+# Save Markdown report to a file
+.\.venv\Scripts\repo-audit-agent.exe audit "C:\path\to\your-project" --output audit-report.md
+
+# Export structured JSON (ideal for CI/CD pipelines)
+.\.venv\Scripts\repo-audit-agent.exe audit "C:\path\to\your-project" --format json --output audit-report.json
+```
+
+### CLI Options Reference
+
+| Flag | Values | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `path` | Directory path | *(required)* | Local repository folder to audit. |
+| `--mode` | `offline`, `gemini`, `openai`, `claude` | `offline` | Execution engine (`offline` requires no API key). |
+| `--model` | Any provider model ID | Provider default | Overrides default model (`gemini-flash-latest`, `gpt-4o-mini`, `claude-sonnet-4-0`). |
+| `--format` | `markdown`, `json` | `markdown` | Output report format. |
+| `--output` | File path | stdout | Saves the report to disk instead of printing to terminal. |
+
+---
+
+## Sample Report Output
+
+```markdown
+# Repository Audit Report
+
+- **Target:** `E:\projects\freelance-ledger`
+- **Mode:** `offline`
+- **Health Score:** **100/100 (Grade A)**
+- **Detected Stack:** Docker, GitHub Actions, Next.js, Prisma, TypeScript
+- **Files Scanned:** 43
+
+## Executive Summary
+Audited Docker, GitHub Actions, Next.js, Prisma, TypeScript repository with a perfect health score of 100/100 (Grade A). No hardcoded secrets, git hygiene gaps, or missing CI/testing signals were detected.
+
+## Findings (0)
+No security or hygiene issues detected. Great job!
+
+## Agent Tool Trace
+| Step | Tool | Duration | Summary |
+| :--- | :--- | :--- | :--- |
+| 1 | `scan_project_tree` | 16ms | Scanned 43 files; stacks: Docker, GitHub Actions, Next.js, Prisma, TypeScript |
+| 2 | `scan_secrets` | 208ms | Scanned 38 text files; potential secrets: 0 |
+| 3 | `inspect_dependencies` | 1ms | lockfile=True, tests=True, ci=True |
+| 4 | `check_git_hygiene` | 0ms | .gitignore=True, ignores_env=True |
+```
+
+---
+
+## Running Tests & Linter
+
 ```bash
 ruff check src tests
 pytest -v
