@@ -63,7 +63,7 @@ class OpenAILLMClient:
                     "Content-Type": "application/json",
                 },
                 json=payload,
-                timeout=30.0,
+                timeout=90.0,
             )
             response.raise_for_status()
         except httpx.HTTPStatusError as exc:
@@ -134,7 +134,7 @@ class GeminiLLMClient:
                 headers=headers,
                 params=params,
                 json=payload,
-                timeout=30.0,
+                timeout=90.0,
             )
             if res.is_success:
                 response = res
@@ -204,7 +204,7 @@ class ClaudeLLMClient:
                     "Content-Type": "application/json",
                 },
                 json=payload,
-                timeout=30.0,
+                timeout=90.0,
             )
             response.raise_for_status()
         except httpx.HTTPStatusError as exc:
