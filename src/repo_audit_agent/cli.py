@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from repo_audit_agent.agent.llm_client import GeminiLLMClient, OpenAILLMClient
+from repo_audit_agent.agent.llm_client import ClaudeLLMClient, GeminiLLMClient, OpenAILLMClient
 from repo_audit_agent.agent.loop import AuditAgent
 
 
@@ -21,9 +21,9 @@ def build_parser() -> argparse.ArgumentParser:
     audit_cmd.add_argument("path", help="Path to the local repository folder to audit.")
     audit_cmd.add_argument(
         "--mode",
-        choices=["offline", "gemini", "openai"],
+        choices=["offline", "gemini", "openai", "claude"],
         default="offline",
-        help="Execution mode: 'offline' (free deterministic) or LLM agent ('gemini'/'openai').",
+        help="Execution mode: 'offline' (free deterministic) or LLM agent ('gemini'/'openai'/'claude').",
     )
     audit_cmd.add_argument(
         "--model",
@@ -57,6 +57,9 @@ def main(argv: list[str] | None = None) -> int:
                 report = agent.run_offline()
             elif args.mode == "gemini":
                 client = GeminiLLMClient(model=args.model) if args.model else GeminiLLMClient()
+                report = agent.run_with_llm(client)
+            elif args.mode == "claude":
+                client = ClaudeLLMClient(model=args.model) if args.model else ClaudeLLMClient()
                 report = agent.run_with_llm(client)
             else:
                 client = OpenAILLMClient(model=args.model) if args.model else OpenAILLMClient()

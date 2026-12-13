@@ -88,6 +88,16 @@ class ToolRegistry:
             }
         ]
 
+    def anthropic_tool_definitions(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "name": spec.name,
+                "description": spec.description,
+                "input_schema": spec.parameters,
+            }
+            for spec in self._tools.values()
+        ]
+
     def execute(self, tool_name: str, arguments: dict[str, Any] | None = None) -> tuple[dict[str, Any], int]:
         spec = self._tools.get(tool_name)
         if spec is None:

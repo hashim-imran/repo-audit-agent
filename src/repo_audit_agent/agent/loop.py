@@ -172,7 +172,7 @@ class AuditAgent:
 
         score, grade = AuditReport.compute_score_and_grade(findings)
         summary = final_summary or _build_offline_summary(score, grade, state["detected_stacks"], findings)
-        mode: Literal["gemini", "openai"] = client.provider_name
+        mode: Literal["gemini", "openai", "claude"] = client.provider_name
 
         return AuditReport(
             target_path=str(self.registry.repo_root),

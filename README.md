@@ -13,7 +13,7 @@ An autonomous **Python Agentic AI CLI** that audits local software repositories 
 ## Agentic Architecture
 
 ```text
-User CLI: repo-audit-agent audit ./my-project [--mode offline | gemini | openai]
+User CLI: repo-audit-agent audit ./my-project [--mode offline | gemini | openai | claude]
                          │
                          ▼
          ┌───────────────────────────────┐
@@ -34,7 +34,7 @@ scan_project_tree   scan_secrets   inspect_dependencies  check_git_hygiene
 
 ## Key Features
 
-- **Autonomous Multi-Step Tool-Calling Loop:** Supports native function calling via **Google Gemini** (`--mode gemini`) and **OpenAI** (`--mode openai`), with duplicate-call guards and a hard step limit.
+- **Autonomous Multi-Step Tool-Calling Loop:** Supports native function calling via **Google Gemini** (`--mode gemini`, AI Studio + Vertex Express), **OpenAI** (`--mode openai`), and **Anthropic Claude** (`--mode claude`), with duplicate-call guards and a hard step limit.
 - **Zero-Cost Offline Mode (`--mode offline`):** Runs the complete deterministic 4-tool audit locally with no API keys required.
 - **Safe Secret Leak Detection:** Detects AWS keys, OpenAI keys, GitHub tokens, private keys, and hardcoded PostgreSQL credentials — automatically masking matches (`AKIA...CDEF [REDACTED]`) so reports never expose raw secrets.
 - **Strict Pydantic v2 Schemas:** Every finding, tool trace, health score (`0–100`), and letter grade (`A–F`) is strongly typed and exportable to Markdown or JSON.

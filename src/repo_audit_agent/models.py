@@ -44,7 +44,7 @@ class AuditReport(BaseModel):
     """Structured final output of an autonomous repository audit."""
 
     target_path: str
-    mode: Literal["offline", "gemini", "openai"]
+    mode: Literal["offline", "gemini", "openai", "claude"]
     generated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
     score: int = Field(ge=0, le=100)
     grade: Literal["A", "B", "C", "D", "F"]
