@@ -100,14 +100,29 @@ class GeminiLLMClient:
             }
             for m in history
         ]
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         payload = {
             "contents": contents,
             "tools": registry.gemini_tool_definitions(),
             "generationConfig": {"temperature": 0.1},
         }
-        response = httpx.post(url, json=payload, timeout=30.0)
-        response.raise_for_status()
+        try:
+            response = httpx.post(
+                url,
+                headers={
+                    "x-goog-api-key": self.api_key,
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+                timeout=30.0,
+            )
+            response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            raise RuntimeError(
+                f"Gemini API request failed (HTTP {status}) for model '{self.model}'. "
+                "Verify your Google AI Studio GEMINI_API_KEY (starts with 'AIza...') or run with --mode offline."
+            ) from None
         data = response.json()
         parts = data["candidates"][0]["content"].get("parts", [])
         for part in parts:

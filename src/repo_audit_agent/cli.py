@@ -26,6 +26,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Execution mode: 'offline' (free deterministic) or LLM agent ('gemini'/'openai').",
     )
     audit_cmd.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Optional LLM model override (e.g. gemini-2.5-flash or gpt-4o-mini).",
+    )
+    audit_cmd.add_argument(
         "--format",
         choices=["markdown", "json"],
         default="markdown",
@@ -50,9 +56,11 @@ def main(argv: list[str] | None = None) -> int:
             if args.mode == "offline":
                 report = agent.run_offline()
             elif args.mode == "gemini":
-                report = agent.run_with_llm(GeminiLLMClient())
+                client = GeminiLLMClient(model=args.model) if args.model else GeminiLLMClient()
+                report = agent.run_with_llm(client)
             else:
-                report = agent.run_with_llm(OpenAILLMClient())
+                client = OpenAILLMClient(model=args.model) if args.model else OpenAILLMClient()
+                report = agent.run_with_llm(client)
         except Exception as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
