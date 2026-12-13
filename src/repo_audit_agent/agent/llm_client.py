@@ -90,7 +90,7 @@ class GeminiLLMClient:
 
     provider_name: Literal["gemini"] = "gemini"
 
-    def __init__(self, api_key: str | None = None, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str | None = None, model: str = "gemini-flash-latest") -> None:
         self.api_key = api_key or os.getenv("GEMINI_API_KEY", "").strip()
         if not self.api_key:
             raise ValueError("GEMINI_API_KEY is required when using --mode gemini.")
@@ -116,7 +116,7 @@ class GeminiLLMClient:
         attempts: list[tuple[str, dict[str, str], dict[str, str]]] = [
             (
                 f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent",
-                {"x-goog-api-key": self.api_key, "Content-Type": "application/json"},
+                {"X-goog-api-key": self.api_key, "Content-Type": "application/json"},
                 {},
             ),
             (
@@ -168,7 +168,7 @@ class ClaudeLLMClient:
 
     provider_name: Literal["claude"] = "claude"
 
-    def __init__(self, api_key: str | None = None, model: str = "claude-sonnet-4-20250514") -> None:
+    def __init__(self, api_key: str | None = None, model: str = "claude-sonnet-4-0") -> None:
         self.api_key = api_key or os.getenv("ANTHROPIC_API_KEY", "").strip()
         if not self.api_key:
             raise ValueError("ANTHROPIC_API_KEY is required when using --mode claude.")

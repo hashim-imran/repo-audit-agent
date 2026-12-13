@@ -29,7 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--model",
         type=str,
         default=None,
-        help="Optional LLM model override (e.g. gemini-2.5-flash or gpt-4o-mini).",
+        help="Optional LLM model override (e.g. gemini-flash-latest, gpt-4o-mini, claude-sonnet-4-0).",
     )
     audit_cmd.add_argument(
         "--format",
